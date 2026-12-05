@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/activitylogview.tsx","./src/components/homepage.tsx","./src/components/modelprivacyview.tsx","./src/components/resultpanel.tsx","./src/components/webcamrecorder.tsx"],"version":"5.9.3"}
