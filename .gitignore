@@ -34,6 +34,7 @@ cache_v4/**
 !cache_v4/
 !cache_v4/.gitkeep
 *.npy
+!backend/samples/*.npy
 
 # Weights and runs
 runs/**
@@ -43,9 +44,15 @@ checkpoints/**
 !checkpoints/
 !checkpoints/.gitkeep
 *.pt
+!checkpoints/model_crop_depth.pt
 *.pth
 *.onnx
 *.ckpt
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
 
 # Kaggle outputs
 submissions/
