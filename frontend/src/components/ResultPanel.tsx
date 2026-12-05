@@ -1,5 +1,83 @@
-import { AlertTriangle, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Activity, AlertTriangle, Check, Cpu, Download, EyeOff, Server } from "lucide-react";
 import type { AnalysisResult } from "../types";
+
+const LOADER_STEPS = [
+  { label: "Connect API", detail: "Connecting to CareSense backend...", Icon: Server },
+  { label: "Depth Mask", detail: "Converting frames to depth silhouettes...", Icon: EyeOff },
+  { label: "3D ResNet", detail: "Scoring temporal motion windows...", Icon: Cpu },
+  { label: "Timeline", detail: "Preparing activity breakdown...", Icon: Activity },
+];
+
+function AnalysisLoader() {
+  const [step, setStep] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const start = Date.now();
+    const timer = window.setInterval(() => {
+      const sec = (Date.now() - start) / 1000;
+      setElapsed(sec);
+      if (sec < 1.2) setStep(0);
+      else if (sec < 2.6) setStep(1);
+      else if (sec < 4.5) setStep(2);
+      else setStep(3);
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const current = LOADER_STEPS[step];
+
+  return (
+    <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
+      <h3 className="text-xl font-semibold tracking-tight text-slate-900">
+        Analyzing Activity
+      </h3>
+      <p className="mt-1.5 text-sm text-slate-500">
+        {elapsed > 6
+          ? "Preparing the model workspace for your first clip..."
+          : current.detail}
+      </p>
+
+      <div className="mt-10 w-full max-w-xl">
+        <div className="relative flex items-start justify-between">
+          <div className="absolute top-5 right-8 left-8 h-[2px] bg-slate-200" />
+          <div
+            className="absolute top-5 left-8 h-[2px] bg-slate-900 transition-all duration-500"
+            style={{ width: `calc(${(step / (LOADER_STEPS.length - 1)) * 100}% - ${step === 0 ? 0 : 4}rem)` }}
+          />
+
+          {LOADER_STEPS.map(({ label, Icon }, idx) => {
+            const done = idx < step;
+            const active = idx === step;
+            return (
+              <div key={label} className="relative z-10 flex w-20 flex-col items-center">
+                <div
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all duration-300 ${
+                    active
+                      ? "border-slate-900 bg-[#CBE2EE] text-slate-900 shadow-[0_0_0_6px_rgba(127,180,203,0.28)]"
+                      : done
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 bg-white text-slate-400"
+                  }`}
+                >
+                  {done ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                </div>
+                <span
+                  className={`mt-2.5 text-xs font-medium transition-colors ${
+                    active || done ? "text-slate-900" : "text-slate-400"
+                  }`}
+                >
+                  {label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface ResultPanelProps {
   result: AnalysisResult | null;
@@ -39,15 +117,7 @@ export function exportResultCsv(result: AnalysisResult) {
 
 export function ResultPanel({ result, loading }: ResultPanelProps) {
   if (loading) {
-    return (
-      <div className="flex min-h-[460px] flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-10 text-center">
-        <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-slate-900" />
-        <p className="mt-4 text-sm font-medium text-slate-900">Analyzing clip...</p>
-        <p className="mt-1 text-sm text-slate-500">
-          Converting frames to depth silhouette and running inference.
-        </p>
-      </div>
-    );
+    return <AnalysisLoader />;
   }
 
   if (!result) {
