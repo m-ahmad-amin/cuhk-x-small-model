@@ -6,6 +6,8 @@ The pipeline covers data caching, training, test-time augmentation, two-seed ens
 
 **[▶ Live Demo](https://caresense-har.netlify.app/)**
 
+[![CareSense Demo](frontend/public/demo.png)](https://caresense-har.netlify.app/)
+
 ![cover](https://res.cloudinary.com/dzzrxqiho/image/upload/v1789941926/portfolio_thumb_o6oqe6.jpg)
 
 ## Result (Kaggle freeze)
