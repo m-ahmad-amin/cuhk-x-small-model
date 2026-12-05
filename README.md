@@ -42,6 +42,8 @@ Two independently trained nets are averaged at test time. TTA is horizontal flip
 
 ```
 har/              data loading, MultiModalHAR, submission helpers
+backend/          FastAPI inference server, Dockerfile, sample clips
+frontend/         React + Vite web app (Netlify-ready)
 scripts/          extract, cache, train, infer, distill
 notebooks/        Colab entry notebook
 configs/          path defaults for Drive / Colab
@@ -62,11 +64,36 @@ python tests/test_pipeline.py
 
 Needs PyTorch with CUDA for training. Inference can run on CPU but is slow with crop TTA.
 
-### Colab
+## Live Website (Local Setup)
 
-1. Mount Drive.
-2. Rsync **code only** into `/content/cuhk-x-small-model` (exclude `cache*`, `checkpoints`, `submissions`).
-3. Point `--cache-index` / `--checkpoint` at Drive paths so outputs persist.
+The web app has a FastAPI backend (`backend/`) and a React + Vite frontend (`frontend/`).
+
+### 1. Start the FastAPI backend
+
+```bash
+pip install -r backend/requirements.txt
+python -m uvicorn backend.app:app --reload --port 8000
+```
+
+Note: Use `fastapi>=0.115.0,<0.116.0` as pinned in `backend/requirements.txt`. Make sure at least one checkpoint (such as `checkpoints/model_crop_depth.pt`) is present.
+
+### 2. Start the React frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser. In development, Vite proxies `/api` requests to `http://127.0.0.1:8000`.
+
+### Colab (recommended for GPU training)
+
+If you don't have a local CUDA GPU, Google Colab is the easiest way to run caching and training:
+
+1. Mount your Google Drive in Colab so caches and checkpoints persist across sessions.
+2. Clone this repo into `/content/cuhk-x-small-model` (keep large `cache*`, `checkpoints`, and `submissions` folders on Drive rather than in `/content`).
+3. Point `--cache-index`, `--out`, and `--checkpoint` at your Drive paths when running the scripts below.
 
 ### Cache (once)
 
