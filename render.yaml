@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: cuhk-x-har-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: "*"
